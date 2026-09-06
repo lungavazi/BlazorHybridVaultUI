@@ -11,7 +11,14 @@
             <MudGrid>
 				<MudItem xs="12">
 					<MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-						<MudFab StartIcon="@Icons.Material.Filled.NotificationsActive" Label="Activate Monitoring" Color="Color.Tertiary" OnClick="ActivateMonitoring" />
+						@if (!AuthService.IsSubscribed)
+						{
+							<MudFab StartIcon="@Icons.Material.Filled.NotificationsActive" Label="Activate Monitoring" Color="Color.Tertiary" OnClick="ActivateMonitoring" />
+						}
+						else
+						{
+							<MudFab StartIcon="@Icons.Material.Filled.NotificationsActive" Label="Deactivate Monitoring" Color="Color.Tertiary" OnClick="ActivateMonitoring" />
+						}
 					</MudPaper>
                     <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
                         <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Start">

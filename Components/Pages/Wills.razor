@@ -1,4 +1,6 @@
 ﻿@page "/wills"
+@using VaultUI.Data.Dto
+@using System.Linq
 @inject LoadingService Loader
 @inject AuthService AuthService
 @inject VaultService VaultService
@@ -32,15 +34,43 @@
 
                         <MudDivider Class="my-3" />
 
-                        <MudText Typo="Typo.subtitle1" Class="mb-2">Contact person</MudText>
+                        <MudText Typo="Typo.subtitle1" Class="mb-2">Contact person(s)</MudText>
 
+                        <!-- Existing single contact inputs (kept for compatibility / quick entry) -->
                         <MudTextField @bind-Value="ContactName" Label="Full name" FullWidth="true" />
                         <MudTextField @bind-Value="ContactRole" Label="Role / Relationship" FullWidth="true" Class="mt-2" />
                         <MudTextField @bind-Value="ContactPhone" Label="Phone" Adornment="Adornment.Start" AdornmentText="+"
                                       FullWidth="true" Class="mt-2" />
                         <MudTextField @bind-Value="ContactEmail" Label="Email" FullWidth="true" Class="mt-2" />
 
-                        <MudTextField @bind-Value="Notes" Label="Notes" Lines="6" TextArea="true" FullWidth="true" Class="mt-3" />
+                        <div class="mt-2 d-flex">
+                            <MudButton Variant="Variant.Text" OnClick="AddCurrentAsContact" StartIcon="@Icons.Material.Filled.PersonAdd">
+                                Add contact
+                            </MudButton>
+                        </div>
+
+                        <!-- Display added contacts -->
+                        @if (Contacts?.Count > 0)
+                        {
+                            <MudDivider Class="my-2" />
+                            <MudList T="string" Dense="true">
+                                @for (int i = 0; i < Contacts.Count; i++)
+                                {
+                                    var c = Contacts[i];
+                                    <MudListItem>
+                                        <div class="d-flex align-center justify-space-between" style="width:100%">
+                                            <div>
+                                                <MudText Typo="Typo.subtitle2">@c.Name</MudText>
+                                                <MudText Typo="Typo.caption">@c.Role — @c.Phone — @c.Email</MudText>
+                                            </div>
+                                            <div>
+                                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => RemoveContact(i))" />
+                                            </div>
+                                        </div>
+                                    </MudListItem>
+                                }
+                            </MudList>
+                        }
 
                         <div class="mt-3 d-flex">
                             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveWillAsync" Disabled="@(isProcessing || (!AuthService.IsSubscribed && HasSavedWill))">
@@ -54,15 +84,6 @@
                         {
                             <UpgradePrompt Title="Unlock Will Updates"
                                           Message="You've saved 1 will entry. Upgrade your subscription to modify it or save multiple entries." />
-                        }
-
-                        @if (!string.IsNullOrEmpty(ErrorMessage))
-                        {
-                            <MudText Color="Color.Error" Class="mt-2">@ErrorMessage</MudText>
-                        }
-                        @if (!string.IsNullOrEmpty(SuccessMessage))
-                        {
-                            <MudText Color="Color.Success" Class="mt-2">@SuccessMessage</MudText>
                         }
                     </MudPaper>
                 </MudItem>
@@ -81,20 +102,23 @@
                                     <MudText><b>Address:</b> @InstitutionAddress</MudText>
                                 </MudListItem>
                                 <MudListItem>
-                                    <MudText><b>Contact:</b> @ContactName (@ContactRole)</MudText>
+                                    <MudText><b>Contacts:</b></MudText>
                                 </MudListItem>
-                                <MudListItem>
-                                    <MudText><b>Phone:</b> @ContactPhone</MudText>
-                                </MudListItem>
-                                <MudListItem>
-                                    <MudText><b>Email:</b> @ContactEmail</MudText>
-                                </MudListItem>
-                                <MudListItem>
-                                    <MudText><b>Notes:</b></MudText>
-                                </MudListItem>
-                                <MudListItem>
-                                    <MudText Typo="Typo.body2">@Notes</MudText>
-                                </MudListItem>
+                                @if (Contacts?.Count > 0)
+                                {
+                                    @foreach (var c in Contacts)
+                                    {
+                                        <MudListItem>
+                                            <MudText><b>@c.Name</b> (@c.Role) — @c.Phone — @c.Email</MudText>
+                                        </MudListItem>
+                                    }
+                                }
+                                else if (!string.IsNullOrEmpty(ContactName))
+                                {
+                                    <MudListItem>
+                                        <MudText><b>@ContactName</b> (@ContactRole) — @ContactPhone — @ContactEmail</MudText>
+                                    </MudListItem>
+                                }
                             </MudList>
 
                             @if (AuthService.IsSubscribed)
@@ -122,13 +146,15 @@
     string InstitutionName { get; set; } = string.Empty;
     string InstitutionAddress { get; set; } = string.Empty;
 
+    // Backwards single contact fields
     string ContactName { get; set; } = string.Empty;
     string ContactRole { get; set; } = string.Empty;
     string ContactPhone { get; set; } = string.Empty;
     string ContactEmail { get; set; } = string.Empty;
-    long WillId { get; set; } = 0;
 
-    string Notes { get; set; } = string.Empty;
+    List<WillContactDto> Contacts { get; set; } = new();
+
+    long WillId { get; set; } = 0;
 
     string ErrorMessage { get; set; } = string.Empty;
     string SuccessMessage { get; set; } = string.Empty;
@@ -145,18 +171,34 @@
         {
             Loader.IsLoading = true;
             var will = await VaultService.GetWillAsync(AuthService.Email ?? string.Empty);
-            if (will != null)
+            if (will != null && will.Id > 0)
             {
                 WillId = will.Id;
                 InstitutionName = will.InstitutionName ?? string.Empty;
                 InstitutionAddress = will.InstitutionAddress ?? string.Empty;
 
-                ContactName = will.ContactName ?? string.Empty;
-                ContactRole = will.ContactRole ?? string.Empty;
-                ContactPhone = will.ContactPhone ?? string.Empty;
-                ContactEmail = will.ContactEmail ?? string.Empty;
+                Contacts = will.Contacts ?? new List<WillContactDto>();
+                if ((Contacts == null || Contacts.Count == 0) && !string.IsNullOrEmpty(will.ContactName))
+                {
+                    Contacts = new List<WillContactDto> {
+                        new WillContactDto {
+                            Name = will.ContactName,
+                            Role = will.ContactRole,
+                            Phone = will.ContactPhone,
+                            Email = will.ContactEmail
+                        }
+                    };
+                }
 
-                Notes = will.Notes ?? string.Empty;
+                if (Contacts != null && Contacts.Count > 0)
+                {
+                    var first = Contacts.First();
+                    ContactName = first.Name ?? string.Empty;
+                    ContactRole = first.Role ?? string.Empty;
+                    ContactPhone = first.Phone ?? string.Empty;
+                    ContactEmail = first.Email ?? string.Empty;
+                }
+
                 HasSavedWill = true;
             }
         }
@@ -175,9 +217,43 @@
         ContactRole = string.Empty;
         ContactPhone = string.Empty;
         ContactEmail = string.Empty;
-        Notes = string.Empty;
+        Contacts = new List<WillContactDto>();
         ErrorMessage = SuccessMessage = string.Empty;
         HasSavedWill = false;
+    }
+
+    void AddCurrentAsContact()
+    {
+        if (string.IsNullOrWhiteSpace(ContactName) &&
+            string.IsNullOrWhiteSpace(ContactRole) &&
+            string.IsNullOrWhiteSpace(ContactPhone) &&
+            string.IsNullOrWhiteSpace(ContactEmail))
+        {
+            Snackbar.Add("Enter contact details before adding.", Severity.Warning);
+            return;
+        }
+        if (Contacts.Any(c => c.Name == ContactName && c.Email == ContactEmail && c.Role == ContactRole && c.Phone == ContactPhone))
+        {
+            Snackbar.Add("Contact already exists.", Severity.Warning);
+            return;
+        }
+        Contacts.Add(new WillContactDto
+        {
+            Name = ContactName,
+            Role = ContactRole,
+            Phone = ContactPhone,
+            Email = ContactEmail
+        });
+
+        // Optionally clear single-contact inputs for convenience
+        ContactName = ContactRole = ContactPhone = ContactEmail = string.Empty;
+    }
+
+    void RemoveContact(int index)
+    {
+        index = index - 1;
+        if (index >= 0 && index < Contacts.Count)
+            Contacts.RemoveAt(index);
     }
 
     async Task SaveWillAsync()
@@ -202,28 +278,27 @@
 
         try
         {
+           
             var dto = new WillCreateRequestDto
             {
                 Id = WillId,
                 Username = AuthService.Email,
                 InstitutionName = InstitutionName,
                 InstitutionAddress = InstitutionAddress,
-                ContactName = ContactName,
-                ContactRole = ContactRole,
-                ContactPhone = ContactPhone,
-                ContactEmail = ContactEmail,
-                Notes = Notes
+                Contacts = Contacts.Count > 0 ? Contacts : new List<WillContactDto>()
             };
 
-            long result;
-            if (WillId == 0)
+            // For backwards compatibility keep the single-contact fields set to the first contact (if any)
+            if (dto.Contacts != null && dto.Contacts.Count > 0)
             {
-                result = await VaultService.CreateUpdateWill(dto);
+                var first = dto.Contacts.First();
+                dto.ContactName = first.Name;
+                dto.ContactRole = first.Role;
+                dto.ContactPhone = first.Phone;
+                dto.ContactEmail = first.Email;
             }
-            else
-            {
-                result = await VaultService.CreateUpdateWill(dto);
-            }
+
+            long result = await VaultService.CreateUpdateWill(dto);
 
             if (result > 0)
             {
@@ -251,31 +326,7 @@
 
     async Task DeleteWillAsync()
     {
-        // if (WillId == 0)
-        // {
-        //     Snackbar.Add("No will to delete.", Severity.Warning);
-        //     return;
-        // }
-
-        // isProcessing = true;
-        // try
-        // {
-        //     await VaultService.de(WillId);
-        //     WillId = 0;
-        //     HasSavedWill = false;
-        //     ClearForm();
-        //     SuccessMessage = "Will deleted successfully!";
-        //     Snackbar.Add(SuccessMessage, Severity.Success);
-        // }
-        // catch (Exception ex)
-        // {
-        //     ErrorMessage = $"Error deleting will: {ex.Message}";
-        //     Snackbar.Add(ErrorMessage, Severity.Error);
-        // }
-        // finally
-        // {
-        //     isProcessing = false;
-        // }
+        // Implement delete if backend supports it.
     }
 
     public void Dispose()

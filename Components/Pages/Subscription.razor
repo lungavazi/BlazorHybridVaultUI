@@ -27,8 +27,8 @@
                         <MudText Typo="Typo.caption" Class="d-block mt-1">@subscriptionDetail</MudText>
                         <MudSpace />
                         <MudStack Direction="Row" Spacing="1" Class="mt-3">
-                            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Subscriptions" Color="Color.Primary" OnClick="SubscribeAsync" Disabled="@(isProcessing || Cycle == CycleType.Trial)">
-                                @(isProcessing ? "Processing..." : (AuthService.IsSubscribed && AuthService.SubscribedCycle == Cycle ? "Update" : "Subscribe"))
+                                <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Subscriptions" Color="Color.Primary" OnClick="SubscribeAsync" Disabled="@(isProcessing || AuthService.IsSubscribed)">
+                                @(isProcessing ? "Processing..." : "Subscribe")
                             </MudButton>
                             @if (AuthService.IsSubscribed)
                             {
@@ -46,7 +46,7 @@
                         <MudCardContent>
                             @if (AuthService.IsSubscribed)
                             {
-                                <MudText Typo="Typo.body1">You are subscribed to <b>@AuthService.SubscribedCycle</b> (since @AuthService.SubscribedAt?.ToLocalTime().ToString("g")).</MudText>
+                                    <MudText Typo="Typo.body1">You are subscribed to <b>@AuthService.SubscribedCycle</b> (since @AuthService.SubscribedAt?.ToLocalTime().ToString("dd MMM yyyy")).</MudText>
                                 <MudText Typo="Typo.body2">Amount: <b>@FormatPrice(AuthService.SubscribedCycle ?? CycleType.Trial)</b></MudText>
                             }
                             else

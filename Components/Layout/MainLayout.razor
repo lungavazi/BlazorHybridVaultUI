@@ -29,7 +29,7 @@ else
             @if (AuthService.IsSubscribed)
             {
                 <MudChip T="string" Icon="@Icons.Material.Filled.Subscriptions" Color="Color.Success">
-                    Subscribed: @AuthService.SubscribedCycle @if (AuthService.SubscribedAt.HasValue) { <span class="ml-2" style="font-size:0.8rem">since @AuthService.SubscribedAt.Value.ToLocalTime().ToShortDateString()</span> }
+                    Subscribed: @AuthService.SubscribedCycle @if (AuthService.SubscribedAt.HasValue) { <span class="ml-2" style="font-size:0.8rem">Since: @AuthService.SubscribedAt.Value.ToLocalTime().ToString("dd MMM yyyy")</span> }
                 </MudChip>
             }
             else
