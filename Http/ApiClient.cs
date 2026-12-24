@@ -22,9 +22,7 @@ namespace VaultUI.Http
         public async Task<T?> GetAsync<T>(string url)
         {
             using var response = await _httpClient.GetAsync(url);
-
-            if (!response.IsSuccessStatusCode)
-                return default;
+            //response.EnsureSuccessStatusCode();
 
             var stream = await response.Content.ReadAsStreamAsync();
 

@@ -197,16 +197,18 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Loader.IsLoading = true;
         try
         {
-            Loader.IsLoading = true;
             await RefreshBenefeciaries();
-            Loader.IsLoading = false;
         }
         catch (Exception ex)
         {
-            Loader.IsLoading = false;
             Snackbar.Add($"Error loading beneficiaries: {ex.Message}", MudBlazor.Severity.Error);
+        }
+        finally
+        {
+            Loader.IsLoading = false;
         }
     }
 

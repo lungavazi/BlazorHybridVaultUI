@@ -200,16 +200,18 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Loader.IsLoading = true;
         try
         {
-            Loader.IsLoading = true;
             await RefreshPolicies();
-            Loader.IsLoading = false;
         }
         catch (Exception ex)
         {
-            Loader.IsLoading = false;
             Snackbar.Add($"Error loading policies: {ex.Message}", MudBlazor.Severity.Error);
+        }
+        finally
+        {
+            Loader.IsLoading = false;
         }
     }
 
