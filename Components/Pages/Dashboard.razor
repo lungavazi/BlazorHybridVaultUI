@@ -8,9 +8,9 @@
 <div class="dashboard-scroll-container">
 	<MudContainer MaxWidth="MaxWidth.Medium">
 	<MudPaper Class="pa-4">
-            <MudGrid>
+			<MudGrid>
 				<MudItem xs="12">
-					<MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
+					<MudPaper Class="dashboard-status-action d-flex align-center justify-center mud-width-full py-8">
 						@if (!AuthService.IsSubscribed)
 						{
 							<MudFab StartIcon="@Icons.Material.Filled.NotificationsActive" Label="Activate Monitoring" Color="Color.Tertiary" OnClick="ActivateMonitoring" />
@@ -20,11 +20,11 @@
 							<MudFab StartIcon="@Icons.Material.Filled.NotificationsActive" Label="Deactivate Monitoring" Color="Color.Tertiary" OnClick="ActivateMonitoring" />
 						}
 					</MudPaper>
-                    <MudPaper Class="d-flex align-center justify-center mud-width-full py-8">
-                        <MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Start">
-                            @LastStatusText
+					<MudPaper Class="dashboard-status-alert d-flex align-center justify-center mud-width-full py-8">
+						<MudAlert Severity="Severity.Warning" ContentAlignment="HorizontalAlignment.Start">
+							@LastStatusText
 						</MudAlert>
-                    </MudPaper>
+					</MudPaper>
 				</MudItem>
 		</MudGrid>
 		<MudGrid>
