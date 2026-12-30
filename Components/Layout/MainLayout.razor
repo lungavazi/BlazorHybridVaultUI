@@ -23,7 +23,7 @@ else
                 <MudProgressCircular Color="Color.Success" Size="Size.Large" Indeterminate="true" />
             </MudOverlay>
         }
-        <MudAppBar Color="Color.Tertiary" Fixed="true">
+        <MudAppBar Class="mobile-safe-appbar" Color="Color.Tertiary">
             <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts" OnClick="DrawerToggle" Color="Color.Inherit" />
             <MudSpacer />
             @if (AuthService.IsSubscribed)
