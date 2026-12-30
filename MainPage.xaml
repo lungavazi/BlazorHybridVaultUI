@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:VaultUI"
              xmlns:components="clr-namespace:VaultUI.Components"
-             x:Class="VaultUI.MainPage">
+             x:Class="VaultUI.MainPage"
+             SafeAreaEdges="Container">
 
     <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html">
         <BlazorWebView.RootComponents>

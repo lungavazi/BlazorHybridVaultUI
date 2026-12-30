@@ -87,7 +87,7 @@ h1:focus {
     }
 }
 .dashboard-scroll-container {
-    height: calc(100vh - 64px);
+    height: calc(100vh - 112px);
     overflow-y: auto;
     box-sizing: border-box;
     padding: 1rem 0;
@@ -104,12 +104,6 @@ h1:focus {
     .dashboard-status-alert {
         padding-top: 1rem !important;
         padding-bottom: 1rem !important;
-    }
-
-    .mud-appbar.mobile-safe-appbar {
-        min-height: calc(64px + env(safe-area-inset-top, 0px));
-        padding-top: env(safe-area-inset-top, 0px);
-        box-sizing: border-box;
     }
 }
 

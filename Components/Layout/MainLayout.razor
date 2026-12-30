@@ -23,7 +23,7 @@ else
                 <MudProgressCircular Color="Color.Success" Size="Size.Large" Indeterminate="true" />
             </MudOverlay>
         }
-        <MudAppBar Class="mobile-safe-appbar" Color="Color.Tertiary">
+        <MudAppBar Color="Color.Tertiary">
             <MudIconButton Icon="@Icons.Material.Filled.ManageAccounts" OnClick="DrawerToggle" Color="Color.Inherit" />
             <MudSpacer />
             @if (AuthService.IsSubscribed)
@@ -41,26 +41,28 @@ else
         <MudDrawer @bind-Open="@_drawerOpen" Variant="DrawerVariant.Temporary">
             <Profile />
         </MudDrawer>
-        <MudTabs @ref="_tabs" @bind-ActivePanelIndex="_activeIndex" Position="Position.Bottom" Rounded="false" MinimumTabWidth="60px" Elevation="0" PanelClass="pa-0" SliderColor="Color.Tertiary">
-            <MudTabPanel Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Tertiary">
-                <Dashboard />
-            </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.Policy" IconColor="Color.Tertiary">
-                <Policies />
-            </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.AccountBalance" IconColor="Color.Tertiary">
-                <Accounts />
-            </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.People" IconColor="Color.Tertiary">
-                <Beneficiaries />
-            </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.Drafts" IconColor="Color.Tertiary">
-                <Wills />
-            </MudTabPanel>
-            <MudTabPanel Icon="@Icons.Material.Filled.Subscriptions" IconColor="Color.Tertiary">
-                <Subscription />
-            </MudTabPanel>
-        </MudTabs>
+        <MudMainContent>
+            <MudTabs @ref="_tabs" @bind-ActivePanelIndex="_activeIndex" Position="Position.Bottom" Rounded="false" MinimumTabWidth="60px" Elevation="0" PanelClass="pa-0" SliderColor="Color.Tertiary">
+                <MudTabPanel Icon="@Icons.Material.Filled.Dashboard" IconColor="Color.Tertiary">
+                    <Dashboard />
+                </MudTabPanel>
+                <MudTabPanel Icon="@Icons.Material.Filled.Policy" IconColor="Color.Tertiary">
+                    <Policies />
+                </MudTabPanel>
+                <MudTabPanel Icon="@Icons.Material.Filled.AccountBalance" IconColor="Color.Tertiary">
+                    <Accounts />
+                </MudTabPanel>
+                <MudTabPanel Icon="@Icons.Material.Filled.People" IconColor="Color.Tertiary">
+                    <Beneficiaries />
+                </MudTabPanel>
+                <MudTabPanel Icon="@Icons.Material.Filled.Drafts" IconColor="Color.Tertiary">
+                    <Wills />
+                </MudTabPanel>
+                <MudTabPanel Icon="@Icons.Material.Filled.Subscriptions" IconColor="Color.Tertiary">
+                    <Subscription />
+                </MudTabPanel>
+            </MudTabs>
+        </MudMainContent>
     </MudLayout>
 }
 
